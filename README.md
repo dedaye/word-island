@@ -31,4 +31,15 @@ python -m http.server 8000 --bind 127.0.0.1
 | map.webp 和 farm.webp | 冒险地图与农场背景 |
 | p*.webp、buddy*.png、house*.png | 卡面、精灵和建筑素材 |
 
-当前原型含 4 只精灵、18 个单词和 4 个关卡。进化形态使用变色效果。游戏美术由 AI 辅助生成。
+当前原型含 8 只精灵、30 个单词和 4 个关卡。进化形态使用变色效果。游戏美术由 AI 辅助生成。
+
+## 新伙伴
+
+![蜜糖蜂](buddy4.png) ![灯塔龟](buddy5.png) ![蘑菇刺猬](buddy6.png) ![雪绒鸮](buddy7.png)
+
+| 精灵 | 进化形态 | 专属词族 |
+| --- | --- | --- |
+| 蜜糖蜂 | 金蕊蜂后 | sweet · sweetness · sweeten |
+| 灯塔龟 | 远航巨龟 | sail · sailor · sailing |
+| 蘑菇刺猬 | 秋林守卫 | collect · collector · collection |
+| 雪绒鸮 | 霜羽夜鸮 | snow · snowy · snowfall |

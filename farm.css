@@ -26,3 +26,6 @@ nav{gap:4px}nav button{padding:12px}footer{flex-wrap:wrap}
 @media(max-width:980px){nav button{font-size:14px;padding:10px 6px}.board:has(.pasture){grid-template-columns:1fr}.stock{gap:8px;font-size:14px}.fbox{gap:9px}.fbox .roster button{max-width:68px}.roster{justify-content:start}}
 @media(max-width:520px){nav button{font-size:13px;padding:10px 3px}.farmTitle{align-items:start;flex-direction:column;gap:0;margin-bottom:12px}.farmTitle h1{margin-bottom:6px}.pasture{border-width:3px}.pet{width:15%}}
 @media(prefers-reduced-motion:reduce){.pet,.pet img{animation:none}}
+.fbox .roster{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pasture .pet{width:12%}
+@media(max-width:520px){.pasture .pet{width:13%}.fbox .roster button{padding:3px}.fbox .roster img{max-width:40px}}
