@@ -31,6 +31,9 @@ def js(m):
     return '<script>\n'+source+'\n</script>'
 html = re.sub(r'<script src="([^"]+)"></script>',js,html)
 html = html.replace('<body>','<body><script>const embedded='+json.dumps(assets)+'</script>')
+from html import escape
+notice = '<details style="padding:12px;text-align:center"><summary>© 2026 dedaye · 禁止商用及二次修改 · 查看许可</summary><pre style="white-space:pre-wrap;text-align:left;overflow-wrap:anywhere">'+escape(read('LICENSE'))+'</pre></details>'
+html = html.replace('</body>',notice+'</body>')
 assert '<link' not in html and '<script src=' not in html
 (root/'dist').mkdir(exist_ok=True)
 (root/'dist/WordIsland-2.3.html').write_text(html,encoding='utf-8')

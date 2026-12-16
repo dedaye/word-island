@@ -1,5 +1,7 @@
 # 词灵岛 · Word Island
 
+> **禁止商用，禁止二次修改与二次开发。** 允许个人非商业自学及组织内部免费使用原版备考。未经书面授权不得改编或对外再分发。详见 [LICENSE](./LICENSE)。
+
 一款田园像素风英语单词游戏。和小精灵一起闯关、收集单词卡、经营农场。
 
 ![芽铃狐](assert/pets/buddy0.png) ![焰羽雀](assert/pets/buddy1.png) ![星潮鲸](assert/pets/buddy2.png) ![月绒兔](assert/pets/buddy3.png)
