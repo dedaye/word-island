@@ -1,11 +1,26 @@
 {
-  "name":"词灵岛 · 托业精灵农场",
-  "short_name":"词灵岛",
-  "lang":"zh-CN",
-  "start_url":"./index.html",
-  "scope":"./",
-  "display":"standalone",
-  "theme_color":"#153d35",
-  "background_color":"#102e2d",
-  "icons":[{"src":"assert/pets/buddy0.png","sizes":"96x96","type":"image/png"}]
+  "name": "词灵岛 · 托业精灵农场",
+  "short_name": "词灵岛",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#153d35",
+  "background_color": "#102e2d",
+  "icons": [
+    {
+      "src": "assert/icons/star-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assert/icons/star-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./index.html",
+  "description": "通过精灵农场、词汇挑战和间隔复习练习托业阅读。"
 }

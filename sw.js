@@ -1,12 +1,14 @@
 // Only local public game assets. Save data stays in IndexedDB.
 const prefix='word-island:'+self.registration.scope+':'
-const version=prefix+'b9a0b7271d1d91f8'
+const version=prefix+'a1afc798eda6d5c7'
 const assets=[
   "index.html",
   "island.webmanifest",
   "assert/farm/house0.png",
   "assert/farm/house1.png",
   "assert/farm/house2.png",
+  "assert/icons/star-192.png",
+  "assert/icons/star-512.png",
   "assert/legends/nanshan.png",
   "assert/pets/buddy0.png",
   "assert/pets/buddy1.png",
