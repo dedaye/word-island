@@ -45,6 +45,7 @@ jobs:
           python tests/smoke.py
           python tests/mobile.py
           python tests/legends.py
+          python tests/install.py
       - name: Stage only the public game files
         run: |
           mkdir site
@@ -85,3 +86,18 @@ jobs:
       - name: Deploy tested site
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify published mobile install entry
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in {1..12}; do
+            if curl -fsSL --max-time 15 "${SITE_URL%/}/?run=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/index.html" &&
+               grep -q 'id="installGame"' "$RUNNER_TEMP/index.html" &&
+               curl -fsSL --max-time 15 "${SITE_URL%/}/island.webmanifest?run=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/manifest.json" &&
+               grep -q '512x512' "$RUNNER_TEMP/manifest.json"; then
+              echo "Verified $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
