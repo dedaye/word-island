@@ -230,7 +230,7 @@ function dailyPanel() {
       (reading ? '阅读 ≥300' : '听读 ≥650 且口语 ≥130') +
       '</p>' +
       btn(reading ? '切换到综合目标' : '切换到阅读目标', 'toggleGoal()') +
-      '<p>当前训练阅读 Part 5。优先复习，再学新题。当天完成 6 道不同的新题或到期题，奖励 1 张召唤券。</p>' +
+      '<p>阅读 Part 5–7 共享进度。优先复习，再学新题。当天完成 6 道不同的新题或到期题，奖励 1 张召唤券。</p>' +
       '<p>剩余新题 ' +
       fresh.length +
       ' · ' +
@@ -247,6 +247,7 @@ function dailyPanel() {
             ? next + ' 天后有复习任务'
             : '已解锁的练习已完成，可召唤新伙伴') +
           '</p>') +
+      btn('阅读副本', 'readingMap()') +
       btn('考点报告', 'reportStudy()') +
       (legendPower() >= 2 ? btn('旋龟 · 复习清单', 'turtleList()') : ''),
   )
@@ -257,9 +258,14 @@ function toggleGoal() {
   dailyPanel()
 }
 let lessonIndex, assisted, manual
-function studyStart() {
+function studyStart(part5 = false) {
   const p = plan()
-  const i = p.due[0] ?? p.fresh[0]
+  const open = chapters.find(
+    (c) => c.indices.some(historyOf) && c.indices.some((i) => !historyOf(i)),
+  )
+  const i = part5
+    ? [...p.due, ...p.fresh].find((j) => !isReading(j))
+    : (p.due[0] ?? (open ? nextInChapter(open) : p.fresh[0]))
   if (i === undefined) return reportStudy()
   showLesson(i)
 }
@@ -269,6 +275,7 @@ function showLesson(i, practice = false) {
   lessonIndex = i
   const [key, topic, q, hint, , options] = lessons[i]
   assisted = Boolean(s.hints?.includes(key))
+  if (isReading(i)) return showReading(i)
   pop(
     (manual ? '自由复练 · ' : s.study[key] ? '到期复习 · ' : '短练 · ') +
       (i >= firstField
@@ -314,7 +321,12 @@ function recordAnswer(i, n, help, today = day()) {
   row.due = row.step < gaps.length ? today + gaps[row.step] : undefined
   s.study[key] = row
   s.hints = s.hints.filter((x) => x !== key)
-  const extra = courseReward(i)
+  const cleared =
+    !prev &&
+    isReading(i) &&
+    byReadingIndex.get(i).chapter.indices.every(historyOf)
+  if (cleared) s.tickets++
+  const extra = courseReward(i) + (cleared ? ' · 首次通关，召唤券 +1' : '')
   if (ok) earn()
   const bonus = plan(today).done === 6
   if (bonus) s.tickets++
@@ -343,6 +355,7 @@ async function gradeLesson(n) {
     await queue
     if (blocked || !d.open || lessonIndex !== null) return
   }
+  if (isReading(i)) return readingResult(i, n, msg)
   const p = plan()
   const nextField =
     i >= firstField
@@ -387,7 +400,7 @@ async function gradeLesson(n) {
         end
           ? 'reportStudy()'
           : nextField === undefined
-            ? 'studyStart()'
+            ? 'studyStart(true)'
             : 'showLesson(' + nextField + ')',
         'cta',
       ),

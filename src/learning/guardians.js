@@ -10,10 +10,20 @@ const readingTargets = [
     'Part 5 句子填空',
     1000,
     '题',
-    () => new Set(lessons.map((item) => item[0])).size,
+    () => new Set(lessons.slice(0, readingStart).map((item) => item[0])).size,
   ],
-  ['Part 6 篇章填空', 100, '篇', () => 0],
-  ['Part 7 阅读理解', 200, '组', () => 0],
+  [
+    'Part 6 篇章填空',
+    100,
+    '篇',
+    () => chapters.filter((c) => c.part === 6).length,
+  ],
+  [
+    'Part 7 阅读理解',
+    200,
+    '组',
+    () => chapters.filter((c) => c.part === 7).length,
+  ],
   ['完整阅读模拟卷', 10, '套', () => 0],
 ]
 function libraryProgress() {
@@ -86,6 +96,7 @@ function cueFor(i) {
 function markCue() {
   if (lessonIndex == null || legendPower() < 1) return
   learnWithHelp()
+  if (isReading(lessonIndex)) return showEvidence(lessonIndex)
   const cue = cueFor(lessonIndex),
     h = d.querySelector('h2'),
     q = lessons[lessonIndex][2]
@@ -104,7 +115,7 @@ function foxClue() {
   option.disabled = true
   // Field item rationales include the target meaning. Only show the rejected term here.
   const reason =
-    lessonIndex >= firstField
+    lessonIndex >= firstField && !isReading(lessonIndex)
       ? reasons[wrong].split('。')[0] + '。它不符合本句场景。'
       : reasons[wrong]
   $('guideNote').textContent = '排除 ' + options[wrong] + ' · ' + reason
@@ -177,6 +188,7 @@ function invokeGuardian(n) {
 function phoenix(i) {
   if (legendPower() < 4 || !unlocked(i)) return
   const [key, topic, , , correct, options] = lessons[i]
+  if (isReading(i)) return recallEvidence(i)
   const field = i >= firstField
   const question = field
     ? '哪一个英文词表示「' +

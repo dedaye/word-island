@@ -36,4 +36,4 @@ notice = '<details style="padding:12px;text-align:center"><summary>© 2026 deday
 html = html.replace('</body>',notice+'</body>')
 assert '<link' not in html and '<script src=' not in html
 (root/'dist').mkdir(exist_ok=True)
-(root/'dist/WordIsland-2.4.html').write_text(html,encoding='utf-8')
+(root/'dist/WordIsland-2.5.html').write_text(html,encoding='utf-8')

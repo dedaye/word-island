@@ -17,22 +17,32 @@ vm.runInNewContext(
     'src/data/fieldbook.js',
     'src/learning/expedition.js',
     'src/data/transfer.js',
+    'src/data/passages.js',
+    'src/learning/reading.js',
     'src/learning/guardians.js',
   ]
     .map((x) => fs.readFileSync(x, 'utf8'))
     .join('\n') +
     `
 assert.deepEqual(readingTargets.map(t=>t[1]).join(','),'3000,1000,100,200,10')
-assert.equal(readingTargets.map(t=>t[3]()).join(','),'500,300,0,0,0')
+assert.equal(readingTargets.map(t=>t[3]()).join(','),'500,300,4,6,0')
 lessons.forEach(([key,,q],i)=>{
+ if(isReading(i)){
+  const {chapter,evidence}=byReadingIndex.get(i)
+  assert.ok(chapter.docs.some(doc=>doc[1].includes(evidence)),key)
+  assert.equal(new Set(lessons[i][5]).size,4)
+  return
+ }
  assert.ok(q.includes(cueFor(i)),key)
  if(i<firstField)assert.ok(transferPrompts[key][1].includes('____')&&transferPrompts[key][1]!==q)
 })
+assert.equal(chapters.filter(c=>c.part===6).every(c=>c.indices.length===4),true)
+assert.equal(chapters.filter(c=>c.part===7).map(c=>c.docs.length).join(','),'1,1,1,1,2,3')
 let s=convertProfile({tickets:0,pets:[0],active:0,cards:[0],slots:[[0],[],[],[]],hit:[],wrong:[],evo:[],wins:0,xp:[0,0,0,0]},false)
-assert.equal(new Set(lessons.map(q=>q[0])).size,300)
+assert.equal(new Set(lessons.map(q=>q[0])).size,337)
 assert.equal(new Set(lexicon.flat().map(x=>x[0])).size,500)
-assert.equal(new Set(lessons.map(x=>x[2])).size,300)
-for(const item of lessons.slice(firstField)){
+assert.equal(new Set(lessons.slice(0,readingStart).map(x=>x[2])).size,300)
+for(const item of lessons.slice(firstField,readingStart)){
  assert.equal(new Set(item[5]).size,4)
  assert.ok(item[2].includes('____'))
 }
@@ -66,7 +76,7 @@ recordAnswer(1,2,true,203)
 assert.equal(s.study['G02-1'].due,204)
 recordAnswer(1,0,false,204)
 assert.equal(s.study['G02-1'].due,205)
-assert.equal(plan(204).fresh.length,273)
+assert.equal(plan(204).fresh.length,310)
 s.pets=[0,1,2,3,4,5,6,7]
 const initialTickets=s.tickets
 for(let pet=0;pet<8;pet++){
@@ -98,6 +108,25 @@ for(let i=0;i<264;i++){
  assert.equal(skillPower(fieldPet(idx)),[3,12,24].filter(n=>i%33+1>=n).length*2)
 }
 s=previous
+const baseline=s
+s={study:{},pets:[0],tickets:0,hints:[]}
+let completionCount=0
+for(const ch of chapters){
+ for(const idx of ch.indices){
+   const [key,,,hint,right]=lessons[idx]
+   const {evidence}=byReadingIndex.get(idx)
+   for(const phrase of [evidence,...(crossEvidence[key]||[])])assert.ok(ch.docs.some(doc=>doc[1].includes(phrase)))
+   assert.equal(nextInChapter(ch),idx)
+   const feedback=recordAnswer(idx,right,false)
+   if(feedback.includes('首次通关'))completionCount++
+   assert.equal(recordAnswer(idx,right,false).includes('首次通关'),false)
+ }
+ assert.equal(nextInChapter(ch),undefined)
+ assert.equal(chapterStars(ch),ch.indices.length)
+}
+assert.equal(completionCount,10)
+assert.equal(s.tickets,11)
+s=baseline
 s.study['G02-1'].due=300
 assert.throws(()=>pack(s))
 `,

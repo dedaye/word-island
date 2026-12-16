@@ -5,7 +5,7 @@ import os
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-    for file in ['index.html','dist/WordIsland-2.4.html']:
+    for file in ['index.html','dist/WordIsland-2.5.html']:
         page = browser.new_page(is_mobile=True, has_touch=True, viewport={'width':360,'height':800})
         page.set_default_timeout(3500)
         errors = []

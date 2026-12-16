@@ -94,10 +94,11 @@ function home() {
     z = Math.min(s.wins, 3)
   $('app').innerHTML =
     '<small class=gold>CHAPTER  01　 /　翠风群岛</small><div class=line><h1>冒险地图</h1>' +
-    btn('托业短练 · Part 5', 'studyStart()', 'cta') +
+    btn('托业短练 · Part 5', 'studyStart(true)', 'cta') +
     '<small>已通关 ' +
     Math.min(4, s.wins) +
     ' / 4</small></div><div class=expedition>' +
+    btn('阅读副本 · Part 6 / 7', 'readingMap()', 'cta') +
     btn('职场词库 · 500', 'atlas()') +
     btn('山海图鉴 · ' + legendPower() + '/4', 'mountain()') +
     btn('题库进度', 'libraryProgress()') +

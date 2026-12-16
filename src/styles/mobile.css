@@ -213,3 +213,77 @@ summary {
   accent-color: #276149;
   height: 16px;
 }
+.bookTabs {
+  display: flex;
+  gap: 8px;
+}
+.bookTabs button {
+  flex: 1;
+}
+.readingDocs {
+  margin: 12px 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.readingDocs article {
+  border-left: 5px solid #28705b;
+  background: #fff9e9;
+  color: #213c37;
+  padding: 14px;
+  margin: 9px 0;
+}
+.readingDocs article b {
+  color: #23543d;
+}
+.readingDocs article p {
+  white-space: pre-line;
+  margin: 8px 0 0;
+  line-height: 1.65;
+}
+.readingDocs mark.blank {
+  background: #ffd077;
+}
+.readingDocs mark.evidence {
+  background: #bcebc4;
+}
+.panel .readingChoices {
+  grid-template-columns: 1fr;
+}
+.panel .readingChoices button,
+.readingWhy {
+  text-align: left;
+  white-space: normal;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.readingWhy {
+  display: block;
+  padding: 10px;
+}
+
+.docnav {
+  display: flex;
+  gap: 4px;
+  background: #ffe6ae;
+  justify-content: center;
+  padding: 5px 0;
+}
+.panel .docnav button {
+  min-width: 0;
+  padding: 7px 4px;
+  flex: 1;
+  font-size: 13px;
+}
+@media (min-height: 560px) {
+  .panel:has(.docnav) > .line:first-child {
+    position: static;
+  }
+  .docnav {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+}
+
+.panel .chapterCard img{float:right;width:50px;height:50px;margin:0 0 4px 6px;image-rendering:pixelated}
+.chapterCard button{clear:both}
