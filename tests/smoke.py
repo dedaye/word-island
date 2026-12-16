@@ -1,11 +1,11 @@
 """Run with Python, Playwright and Chromium from the repository root."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import json, tempfile
+import json, tempfile, os
 
 with sync_playwright() as driver, tempfile.TemporaryDirectory() as tmp:
-    browser = driver.chromium.launch()
-    page = browser.new_page(viewport={'width':390,'height':840})
+    browser = driver.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+    page = browser.new_context(viewport={'width':390,'height':840}).new_page()
     errors = []
     page.on('pageerror', lambda err: errors.append(str(err)))
     page.set_default_timeout(3000)

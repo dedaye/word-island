@@ -40,6 +40,7 @@ function plan(today=day()){
  let done=0
  lessons.forEach(([key,,,,right],i)=>{
    const row=s.study[key]
+   if(!unlocked(i))return
    if(!row){fresh.push(i);return}
    if(row.last===today)done++
    const date=reviewDate(row,right)
@@ -60,7 +61,7 @@ function dailyPanel(){
  btn(reading?'切换到综合目标':'切换到阅读目标','toggleGoal()')+
  '<p>当前训练阅读 Part 5。优先复习，再学新题。当天完成 6 道不同的新题或到期题，奖励 1 张召唤券。</p>'+
  '<p>剩余新题 '+fresh.length+' · '+(done>=6?'今日奖励已领取':due.length+fresh.length+done<6?'今天题量不足 6 道，完成可用任务即可':'还差 '+(6-done)+' 题')+'</p>'+
- (due.length+fresh.length?btn('开始今日任务','studyStart()','cta'):'<p>'+(isFinite(next)?next+' 天后有复习任务':'本批练习已完成')+'</p>')+
+ (due.length+fresh.length?btn('开始今日任务','studyStart()','cta'):'<p>'+(isFinite(next)?next+' 天后有复习任务':'已解锁的练习已完成，可召唤新伙伴')+'</p>')+
  btn('考点报告','reportStudy()'))
 }
 function toggleGoal(){
@@ -76,12 +77,13 @@ function studyStart(){
  showLesson(i)
 }
 function showLesson(i,practice=false){
+ if(!unlocked(i))return course(mentorFor(i))
  manual=practice
  lessonIndex=i
  const [key,topic,q,hint,,options]=lessons[i]
  assisted=Boolean(s.hints?.includes(key))
- pop((manual?'自由复练 · ':s.study[key]?'到期复习 · ':'采购小站 · ')+(i+1)+' / '+lessons.length,
- '<h2 lang="en">'+q+'</h2><div class=grid>'+options.map((v,n)=>btn(v,'gradeLesson('+n+')')).join('')+'</div><p id="clue">'+(assisted?topic+' · '+hint:btn('向精灵求助','giveHint()'))+'</p><small>原创试练 · 记录首答，求助后不计独立正确</small>')
+ pop((manual?'自由复练 · ':s.study[key]?'到期复习 · ':'短练 · ')+(mentorFor(i)<0?'基础 '+(i+1)+' / '+baseCount:nameOf(mentorFor(i))+' · '+topic),
+ '<h2 lang="en">'+q+'</h2><div class=grid>'+options.map((v,n)=>btn(v,'gradeLesson('+n+')')).join('')+'</div><p id="clue">'+(assisted?topic+' · '+hint:btn('向精灵求助','giveHint()'))+'</p><small>'+(practice?'自由复练 · 不改变进度':'原创试练 · 记录首答，求助后不计独立正确')+'</small>')
 }
 function giveHint(){
  if(manual){$("clue").textContent=lessons[lessonIndex][3];return}
@@ -101,11 +103,12 @@ function recordAnswer(i,n,help,today=day()){
  row.due=row.step<gaps.length?today+gaps[row.step]:undefined
  s.study[key]=row
  s.hints=s.hints.filter(x=>x!==key)
+ const extra=courseReward(i)
  if(ok)earn()
  const bonus=plan(today).done===6
  if(bonus)s.tickets++
  return (help?'提示后作答':ok?'独立答对，获得草莓和木材':'已记录错题')+
- (row.due?' · '+gaps[row.step]+' 天后复习':prev?' · 完成复习':'')+(bonus?' · 召唤券 +1':'')
+ (row.due?' · '+gaps[row.step]+' 天后复习':prev?' · 完成复习':'')+(bonus?' · 每日召唤券 +1':'')+extra
 }
 async function gradeLesson(n){
  const i=lessonIndex
@@ -122,7 +125,7 @@ async function gradeLesson(n){
  pop((right===n?'答对了':'再想一想')+' · '+topic,
  '<p>'+q.replace('____','<b>'+options[right]+'</b>')+'</p>'+zh+
  options.map((v,j)=>'<div class=row><b>'+(j===right?'✓ ':'')+(j===n?'你选了 ':'')+v+'</b><br>'+why[j]+'</div>').join('')+
- '<p>'+msg+'</p>'+btn(end?'查看小结':'下一题',end?'reportStudy()':'studyStart()','cta'))
+ '<p>'+msg+'</p>'+(mentorFor(i)>=0?courseLink(mentorFor(i))+' ':'')+btn(end?'查看小结':'下一题',end?'reportStudy()':'studyStart()','cta'))
 }
 function reportStudy(){
  const topics=new Map()
