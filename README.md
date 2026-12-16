@@ -12,7 +12,7 @@
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-进度保存在当前浏览器的 localStorage 中。更换浏览器或站点地址不会自动同步存档。
+进度保存在当前浏览器的 IndexedDB 中，首次启动会尝试迁移同站点旧版 localStorage 存档并保留原件。建议使用固定的本地服务器地址，通过地图下方「存档管理」导出备份。更换浏览器或站点地址不会自动同步存档。
 
 ## 第一次冒险
 
@@ -43,3 +43,17 @@ python -m http.server 8000 --bind 127.0.0.1
 | 灯塔龟 | 远航巨龟 | sail · sailor · sailing |
 | 蘑菇刺猬 | 秋林守卫 | collect · collector · collection |
 | 雪绒鸮 | 霜羽夜鸮 | snow · snowy · snowfall |
+
+## 托业短练开发版
+
+从冒险地图选择「托业短练 · Part 5」。6 道原创样题待独立审校，仅供体验。求助后答对会单独记录，重复挑战不会重复发放奖励。首答统计不换算托业分数。
+
+## 浏览器测试
+
+在独立 Python 环境执行以下命令。Playwright 仅用于测试。
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/smoke.py
+```
