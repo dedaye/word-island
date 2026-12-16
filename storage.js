@@ -24,7 +24,7 @@ function convertProfile(input,encode){
    return encode?Object.fromEntries(species.map((k,i)=>[k,values[i]])):values
  }
  const f=legacy&&!p.farm?{food:3,wood:2,bond:[0,0,0,0],rest:[],built:[]}:p.farm
- const hints=p.hints??[];ensure(Array.isArray(hints)&&hints.every(x=>typeof x==='string'&&/^G[0-9][0-9]-[0-9]+$/.test(x)))
+ const hints=(p.hints??[]).filter(k=>!p.study?.[k]||p.study[k].step!==undefined);ensure(Array.isArray(hints)&&hints.every(x=>typeof x==='string'&&/^G[0-9][0-9]-[0-9]+$/.test(x)))
  const out={hints,tickets:number(p.tickets),wins:number(p.wins),active:mapId(p.active,species),
    pets:list(p.pets,species),cards:list(p.cards,vocabulary),evo:list(p.evo,species),
    hit:list(p.hit,vocabulary),wrong:list(p.wrong,vocabulary),xp:byPet(p.xp),
@@ -33,9 +33,17 @@ function convertProfile(input,encode){
      rest:list(f.rest,species),built:list(f.built,buildings)},study:{}}
  ensure(out.pets.includes(out.active)&&[...out.evo,...out.farm.rest].every(x=>out.pets.includes(x)))
  for(const a of Object.values(out.slots))ensure(a.length<=3&&a.every(x=>out.cards.includes(x)))
+ out.goal=p.goal??"reading"
+ ensure(["reading","combined"].includes(out.goal))
  for(const [key,row] of Object.entries(p.study||{})){
    ensure(/^G\d{2}-\d+$/.test(key)&&[0,1,2,3].includes(row.first)&&typeof row.help==='boolean')
    out.study[key]={first:row.first,help:row.help}
+   if(row.step!==undefined){
+     const step=number(row.step),last=number(row.last)
+     ensure(step<=gaps.length)
+     if(step<gaps.length)ensure(row.due===last+gaps[step])
+     Object.assign(out.study[key],{step,last,due:step<gaps.length?row.due:undefined})
+   }
  }
  return encode?{schemaVersion:2,profile:out}:out
 }

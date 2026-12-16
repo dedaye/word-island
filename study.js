@@ -13,49 +13,139 @@ const lessons=[
  ['G15-1','介词搭配','Mina is responsible ____ updating the inventory records.','这里要表达负责一项工作。',2,
  ['to','with','for','at'],['responsible to 通常接汇报对象。','with 不用于这里的职责搭配。','responsible for 后接职责或任务。','at 常见于 good at 等搭配。'],'米娜负责更新库存记录。']
 ]
-let lessonIndex,assisted
-function studyStart(){
- const fresh=lessons.findIndex(x=>!s.study[x[0]])
- if(fresh<0)return reportStudy()
- showLesson(fresh)
+lessons.push(
+ ['G01-2','名词','Please send written ____ of your reservation.','written 修饰需要发送的东西。',3,
+ ['confirm','confirmed','confirming','confirmation'],['动词原形，不能作这里的宾语。','分词，缺少中心名词。','动名词形式与 written 不搭配。','名词，written confirmation 指书面确认。'],'请发送预订的书面确认。'],
+ ['G02-2','形容词','The new ordering system is very ____.','is 后说明系统的特点。',0,
+ ['reliable','rely','reliability','reliably'],['形容词，可靠的，作表语。','动词，依赖，常接 on。','名词，可靠性，不能直接受 very 修饰。','副词，可修饰 works，不能在此作表语。'],'新订购系统非常可靠。'],
+ ['G03-2','副词','The warehouse team responded ____ to our request.','描述回应的速度。',2,
+ ['prompt','promptness','promptly','prompting'],['形容词，迅速的，常修饰 response。','名词，迅速，不能直接修饰动作。','副词，迅速地，修饰 responded。','分词，提示或促使，与语境不符。'],'仓库团队迅速回应了我们的请求。'],
+ ['G09-2','被动语态','The damaged units will ____ by the supplier tomorrow.','看 by 后面是谁在执行动作。',1,
+ ['replace','be replaced','replacing','replaced'],['原形表示主动，损坏的设备不会自行更换其他物品。','将来时被动，供应商负责更换。','分词不能直接跟在 will 后。','过去分词前缺少 be。'],'供应商明天会更换损坏的设备。'],
+ ['G13-2','时间介词','The store has been closed ____ Monday.','现在完成时，找出状态开始的时间。',0,
+ ['since','for','during','within'],['自从，接起点 Monday。','持续多久，后接时长。','在某期间，无法体现从周一持续到现在。','在限定时间内，不表达持续的起点。'],'商店从周一起一直关门。'],
+ ['G15-2','介词搭配','We look forward ____ receiving your samples.','注意固定搭配中的介词。',3,
+ ['at','on','with','to'],['look at 指看某物。','on 不能与 look forward 构成期待的含义。','with 表伴随，搭配不成立。','look forward to 表期待，to 是介词，后接动名词。'],'我们期待收到您的样品。']
+)
+const gaps=[1,2,4,7,15]
+function day(now=new Date()){
+ return Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000
 }
-function showLesson(i){
+function reviewDate(row,right){
+ if(!row||row.step===gaps.length)return Infinity
+ return row.due??(row.help||row.first!==right?0:Infinity)
+}
+function plan(today=day()){
+ const due=[],fresh=[],later=[]
+ let done=0
+ lessons.forEach(([key,,,,right],i)=>{
+   const row=s.study[key]
+   if(!row){fresh.push(i);return}
+   if(row.last===today)done++
+   const date=reviewDate(row,right)
+   if(date<=today)due.push(i)
+   else if(Number.isFinite(date))later.push(date)
+ })
+ due.sort((a,b)=>reviewDate(s.study[lessons[a][0]],lessons[a][4])-reviewDate(s.study[lessons[b][0]],lessons[b][4]))
+ return {done,due,fresh,next:Math.min(...later)-today}
+}
+function dailyLabel(){
+ const p=plan()
+ return '今日任务 · '+p.done+' / 6 题 · 到期 '+p.due.length
+}
+function dailyPanel(){
+ const {done,due,fresh,next}=plan()
+ const reading=s.goal!=='combined'
+ pop('词灵邮局 · 今日委托','<h2>'+dailyLabel()+'</h2><p>目标 · '+(reading?'阅读 ≥300':'听读 ≥650 且口语 ≥130')+'</p>'+
+ btn(reading?'切换到综合目标':'切换到阅读目标','toggleGoal()')+
+ '<p>当前训练阅读 Part 5。优先复习，再学新题。当天完成 6 道不同的新题或到期题，奖励 1 张召唤券。</p>'+
+ '<p>剩余新题 '+fresh.length+' · '+(done>=6?'今日奖励已领取':due.length+fresh.length+done<6?'今天题量不足 6 道，完成可用任务即可':'还差 '+(6-done)+' 题')+'</p>'+
+ (due.length+fresh.length?btn('开始今日任务','studyStart()','cta'):'<p>'+(isFinite(next)?next+' 天后有复习任务':'本批练习已完成')+'</p>')+
+ btn('考点报告','reportStudy()'))
+}
+function toggleGoal(){
+ s.goal=s.goal==='combined'?'reading':'combined'
+ save()
+ dailyPanel()
+}
+let lessonIndex,assisted,manual
+function studyStart(){
+ const p=plan()
+ const i=p.due[0]??p.fresh[0]
+ if(i===undefined)return reportStudy()
+ showLesson(i)
+}
+function showLesson(i,practice=false){
+ manual=practice
  lessonIndex=i
  const [key,topic,q,hint,,options]=lessons[i]
  assisted=Boolean(s.hints?.includes(key))
- pop('采购小站 · '+(i+1)+' / '+lessons.length,
+ pop((manual?'自由复练 · ':s.study[key]?'到期复习 · ':'采购小站 · ')+(i+1)+' / '+lessons.length,
  '<h2 lang="en">'+q+'</h2><div class=grid>'+options.map((v,n)=>btn(v,'gradeLesson('+n+')')).join('')+'</div><p id="clue">'+(assisted?topic+' · '+hint:btn('向精灵求助','giveHint()'))+'</p><small>原创试练 · 记录首答，求助后不计独立正确</small>')
 }
 function giveHint(){
+ if(manual){$("clue").textContent=lessons[lessonIndex][3];return}
  const [key,topic,,hint]=lessons[lessonIndex]
  assisted=true
  if(!s.hints.includes(key))s.hints.push(key)
  $('clue').textContent=topic+' · '+hint
  save()
 }
+function recordAnswer(i,n,help,today=day()){
+ const [key,,,,right]=lessons[i],prev=s.study[key]
+ if(prev&&reviewDate(prev,right)>today)return '自由复练，保留原进度'
+ const ok=n===right&&!help
+ const row=prev??{first:n,help}
+ row.last=today
+ row.step=ok?(prev?(prev.step??0)+1:gaps.length):0
+ row.due=row.step<gaps.length?today+gaps[row.step]:undefined
+ s.study[key]=row
+ s.hints=s.hints.filter(x=>x!==key)
+ if(ok)earn()
+ const bonus=plan(today).done===6
+ if(bonus)s.tickets++
+ return (help?'提示后作答':ok?'独立答对，获得草莓和木材':'已记录错题')+
+ (row.due?' · '+gaps[row.step]+' 天后复习':prev?' · 完成复习':'')+(bonus?' · 召唤券 +1':'')
+}
 async function gradeLesson(n){
  const i=lessonIndex
  if(i==null)return
  lessonIndex=null
  const [key,topic,q,,right,options,why,zh]=lessons[i]
- const fresh=!s.study[key]
- if(fresh){
-   s.study[key]={first:n,help:assisted}
-   if(n===right&&!assisted)earn()
+ const msg=manual?'自由复练，保留原进度':recordAnswer(i,n,assisted)
+ if(!manual){
    save()
    await queue
-   if(blocked||!d.open)return
+   if(blocked||!d.open||lessonIndex!==null)return
  }
+ const p=plan(),end=manual||p.done%6===0||!(p.due.length+p.fresh.length)
  pop((right===n?'答对了':'再想一想')+' · '+topic,
  '<p>'+q.replace('____','<b>'+options[right]+'</b>')+'</p>'+zh+
  options.map((v,j)=>'<div class=row><b>'+(j===right?'✓ ':'')+(j===n?'你选了 ':'')+v+'</b><br>'+why[j]+'</div>').join('')+
- '<p>'+(fresh?(assisted?'已记录为提示后作答':n===right?'独立答对，已获得草莓和木材':'已记录待复习'):'复练保留首次结果')+'</p>'+
- btn(i===lessons.length-1?'查看小结':'下一题',i===lessons.length-1?'reportStudy()':'showLesson('+(i+1)+')','cta'))
+ '<p>'+msg+'</p>'+btn(end?'查看小结':'下一题',end?'reportStudy()':'studyStart()','cta'))
 }
 function reportStudy(){
- const correct=lessons.filter(([key,,,,right])=>s.study[key]?.first===right&&!s.study[key].help)
- pop('采购小站 · 首答小结','<h2>独立正确 '+correct.length+' / '+lessons.length+'</h2>'+lessons.map(([key,topic,,,right],i)=>{
- const row=s.study[key]
- return '<div class="line row">'+topic+' · '+(!row?'未练':row.help?'使用提示':row.first===right?'独立正确':'待练')+btn('复练','showLesson('+i+')')+'</div>'
- }).join('')+'<p>本组仅作体验，不能推算托业分数。</p>'+btn('去农场','farm()','cta'))
+ const topics=new Map()
+ let correct=0,total=0
+ const rows=lessons.map(([key,topic,,,right],i)=>{
+   const row=s.study[key]
+   if(!row)return ''
+   const ok=row.first===right&&!row.help
+   total++
+   if(ok)correct++
+   const t=topics.get(topic)??{topic,hits:0,count:0}
+   t.count++
+   if(ok)t.hits++
+   topics.set(topic,t)
+   const wait=reviewDate(row,right)-day()
+   return '<div class="line row">'+topic+' #'+(i+1)+' · '+(row.help?'用过提示':ok?'首答正确':'首答错误')+' · '+
+    (wait<=0?'今日到期':isFinite(wait)?wait+' 天后复习':ok?'已完成':'已通过复习')+
+    btn('复练','showLesson('+i+',true)')+'</div>'
+ }).join('')
+ const stats=[...topics.values()].sort((a,b)=>a.hits/a.count-b.hits/b.count)
+ pop('词灵邮局 · 考点报告','<h2>独立正确 '+correct+' / '+total+'</h2>'+
+ '<p>按首次独立正确率从低到高排列。样本较少，仅供参考，不换算托业分数。</p>'+
+ stats.map(t=>'<p>'+t.topic+'　'+t.hits+'/'+t.count+' · '+Math.round(100*t.hits/t.count)+'%</p>').join('')+
+ btn('今日任务','dailyPanel()','cta')+btn('去农场','farm()')+
+ '<p>错题和提示题按 1、2、4、7、15 天间隔复习。答错或求助后从 1 天重新开始。自由复练不推进复习。</p>'+rows)
 }
