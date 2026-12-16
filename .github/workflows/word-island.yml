@@ -1,0 +1,87 @@
+name: Word Island · Build and Pages
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tested build to GitHub Pages
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths: ['.github/workflows/word-island.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: word-island-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: feature/toeic-foundation
+          persist-credentials: false
+      - name: Identify the source commit
+        run: echo "Game source $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build and validate learning rules
+        run: |
+          python scripts/build.py
+          node tests/review.cjs
+      - name: Check Chromium, mobile, offline, saves and guardians
+        run: |
+          python -m pip install playwright==1.55.0
+          python -m playwright install --with-deps chromium
+          python tests/smoke.py
+          python tests/mobile.py
+          python tests/legends.py
+      - name: Stage only the public game files
+        run: |
+          mkdir site
+          cp -R index.html LICENSE island.webmanifest sw.js src assert site/
+          test -s site/index.html
+          test -s dist/WordIsland-2.3.html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: WordIsland-mobile
+          path: dist/*.html
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name == 'push' || inputs.publish
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check Pages configuration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages" -f build_type=workflow
+          fi
+      - name: Deploy tested site
+        id: deployment
+        uses: actions/deploy-pages@v4
