@@ -189,3 +189,27 @@ summary {
   margin: 0 9px 0 0;
   border-radius: 50%;
 }
+.aids {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.aids button,
+.beast button {
+  font-size: 14px;
+  padding: 9px;
+}
+.panel button:disabled {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.panel mark {
+  background: #ffe45b;
+  color: #482718;
+  padding: 0 3px;
+}
+.panel progress {
+  accent-color: #276149;
+  height: 16px;
+}

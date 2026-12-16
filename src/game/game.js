@@ -100,6 +100,7 @@ function home() {
     ' / 4</small></div><div class=expedition>' +
     btn('职场词库 · 500', 'atlas()') +
     btn('山海图鉴 · ' + legendPower() + '/4', 'mountain()') +
+    btn('题库进度', 'libraryProgress()') +
     '</div><div class=board><div class=map><svg class=path viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M18 76 Q30 65 48 59 T78 36 Q72 17 47 17" stroke="#503a23" opacity=".6" stroke-width="1.4" fill="none" stroke-dasharray="2 1"/><path d="M18 76 Q30 65 48 59 T78 36 Q72 17 47 17" stroke="#fff3af" stroke-width=".85" fill="none" stroke-dasharray="2 1"/></svg><div class=tag>⚑　翠风群岛</div>' +
     coords
       .map(

@@ -247,7 +247,8 @@ function dailyPanel() {
             ? next + ' 天后有复习任务'
             : '已解锁的练习已完成，可召唤新伙伴') +
           '</p>') +
-      btn('考点报告', 'reportStudy()'),
+      btn('考点报告', 'reportStudy()') +
+      (legendPower() >= 2 ? btn('旋龟 · 复习清单', 'turtleList()') : ''),
   )
 }
 function toggleGoal() {
@@ -281,7 +282,9 @@ function showLesson(i, practice = false) {
       options.map((v, n) => btn(v, 'gradeLesson(' + n + ')')).join('') +
       '</div><p id="clue">' +
       (assisted ? topic + ' · ' + hint : btn('向精灵求助', 'giveHint()')) +
-      '</p><small>' +
+      '</p>' +
+      guideActions() +
+      '<small>' +
       (practice
         ? '自由复练 · 不改变进度'
         : '原创试练 · 记录首答，求助后不计独立正确') +
@@ -373,6 +376,7 @@ async function gradeLesson(n) {
       '<p>' +
       msg +
       '</p>' +
+      (legendPower() >= 4 ? btn('凤凰 · 迁移练习', 'phoenix(' + i + ')') : '') +
       (i >= firstField
         ? btn('场景技能树', 'chapter(' + fieldPet(i) + ')') + ' '
         : mentorFor(i) >= 0

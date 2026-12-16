@@ -16,10 +16,18 @@ vm.runInNewContext(
     'src/learning/mentors.js',
     'src/data/fieldbook.js',
     'src/learning/expedition.js',
+    'src/data/transfer.js',
+    'src/learning/guardians.js',
   ]
     .map((x) => fs.readFileSync(x, 'utf8'))
     .join('\n') +
     `
+assert.deepEqual(readingTargets.map(t=>t[1]).join(','),'3000,1000,100,200,10')
+assert.equal(readingTargets.map(t=>t[3]()).join(','),'500,300,0,0,0')
+lessons.forEach(([key,,q],i)=>{
+ assert.ok(q.includes(cueFor(i)),key)
+ if(i<firstField)assert.ok(transferPrompts[key][1].includes('____')&&transferPrompts[key][1]!==q)
+})
 let s=convertProfile({tickets:0,pets:[0],active:0,cards:[0],slots:[[0],[],[],[]],hit:[],wrong:[],evo:[],wins:0,xp:[0,0,0,0]},false)
 assert.equal(new Set(lessons.map(q=>q[0])).size,300)
 assert.equal(new Set(lexicon.flat().map(x=>x[0])).size,500)

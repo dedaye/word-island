@@ -1,6 +1,6 @@
 // Only local public game assets. Save data stays in IndexedDB.
 const prefix='word-island:'+self.registration.scope+':'
-const version=prefix+'a1afc798eda6d5c7'
+const version=prefix+'0c620143965cd605'
 const assets=[
   "index.html",
   "island.webmanifest",
@@ -29,9 +29,11 @@ const assets=[
   "assert/scenes/farm.webp",
   "assert/scenes/map.webp",
   "src/data/fieldbook.js",
+  "src/data/transfer.js",
   "src/game/farm.js",
   "src/game/game.js",
   "src/learning/expedition.js",
+  "src/learning/guardians.js",
   "src/learning/mentors.js",
   "src/learning/study.js",
   "src/main.js",

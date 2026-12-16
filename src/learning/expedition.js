@@ -93,7 +93,21 @@ function mountain() {
             ' · ' +
             (n >= need ? '已结缘' : '还差 ' + (need - n) + ' 题') +
             '</small>' +
-            btn('随行试炼', 'chapter(' + i * 2 + ')') +
+            '<p>' +
+            guardianText[i] +
+            '</p>' +
+            (n >= need
+              ? btn(
+                  [
+                    '标线索（计求助）',
+                    '复习清单',
+                    '辨一项（计求助）',
+                    '迁移练习',
+                  ][i],
+                  'invokeGuardian(' + i + ')',
+                  'cta',
+                )
+              : btn('随行试炼', 'chapter(' + i * 2 + ')')) +
             '</div>',
         )
         .join('') +
