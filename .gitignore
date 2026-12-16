@@ -4,3 +4,4 @@ Thumbs.db
 *.zip
 .openai/
 node_modules/
+dist/

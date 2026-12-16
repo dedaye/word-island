@@ -1,10 +1,44 @@
 // Only local public game assets. Save data stays in IndexedDB.
 const prefix='word-island:'+self.registration.scope+':'
-const version=prefix+'mentor-1'
-const assets=['index.html','farm.css','mobile.css','game.js','study.js','storage.js','mentors.js','farm.js','offline.js','island.webmanifest','map.webp','farm.webp',
- ...Array.from({length:8},(_,i)=>'buddy'+i+'.png'),
- ...Array.from({length:8},(_,i)=>'p'+i+'.webp'),
- 'house0.png','house1.png','house2.png'].map(x=>new URL(x,self.registration.scope).href)
+const version=prefix+'b9a0b7271d1d91f8'
+const assets=[
+  "index.html",
+  "island.webmanifest",
+  "assert/farm/house0.png",
+  "assert/farm/house1.png",
+  "assert/farm/house2.png",
+  "assert/legends/nanshan.png",
+  "assert/pets/buddy0.png",
+  "assert/pets/buddy1.png",
+  "assert/pets/buddy2.png",
+  "assert/pets/buddy3.png",
+  "assert/pets/buddy4.png",
+  "assert/pets/buddy5.png",
+  "assert/pets/buddy6.png",
+  "assert/pets/buddy7.png",
+  "assert/pets/p0.webp",
+  "assert/pets/p1.webp",
+  "assert/pets/p2.webp",
+  "assert/pets/p3.webp",
+  "assert/pets/p4.webp",
+  "assert/pets/p5.webp",
+  "assert/pets/p6.webp",
+  "assert/pets/p7.webp",
+  "assert/scenes/farm.webp",
+  "assert/scenes/map.webp",
+  "src/data/fieldbook.js",
+  "src/game/farm.js",
+  "src/game/game.js",
+  "src/learning/expedition.js",
+  "src/learning/mentors.js",
+  "src/learning/study.js",
+  "src/main.js",
+  "src/platform/offline.js",
+  "src/platform/storage.js",
+  "src/styles/base.css",
+  "src/styles/farm.css",
+  "src/styles/mobile.css"
+].map(x=>new URL(x,self.registration.scope).href)
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(assets))))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==version)await caches.delete(k)

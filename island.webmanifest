@@ -7,5 +7,5 @@
   "display":"standalone",
   "theme_color":"#153d35",
   "background_color":"#102e2d",
-  "icons":[{"src":"buddy0.png","sizes":"96x96","type":"image/png"}]
+  "icons":[{"src":"assert/pets/buddy0.png","sizes":"96x96","type":"image/png"}]
 }

@@ -1,0 +1,225 @@
+nav {
+  gap: 4px;
+}
+nav button {
+  padding: 12px;
+}
+footer {
+  flex-wrap: wrap;
+}
+.pasture {
+  background: url(../../assert/scenes/farm.webp) center/100% 100%;
+  width: 100%;
+  aspect-ratio: 1.5;
+  position: relative;
+  align-self: center;
+  border: 5px solid #9f552e;
+  border-radius: 5px;
+  box-shadow:
+    0 0 0 3px #492a22,
+    0 6px 0 3px #251914;
+  image-rendering: pixelated;
+}
+.pasture button {
+  position: absolute;
+  padding: 0;
+  background: none;
+  line-height: 0;
+}
+.pasture img {
+  width: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.plot {
+  top: 17%;
+  width: 19%;
+  height: 26%;
+  display: grid;
+  place-items: center;
+}
+.plot img {
+  max-height: 100%;
+  object-fit: contain;
+}
+.plot.empty {
+  border: 2px dashed #fff3b7;
+  background: #53381430;
+  height: 15%;
+  top: 23%;
+  color: white;
+  text-shadow: 0 2px #664627;
+  font-size: 26px;
+}
+.pet {
+  width: 13%;
+  animation: roam 10s ease-in-out infinite alternate;
+  z-index: 1;
+}
+.pet img {
+  animation: hop 0.7s ease-in-out infinite alternate;
+  filter: drop-shadow(0 5px 1px #335a2777);
+}
+.pet.rest img {
+  animation: hop 3s ease-in-out infinite alternate;
+  transform: rotate(10deg);
+  opacity: 0.87;
+}
+.pet.rest {
+  animation: none;
+}
+.pet b {
+  position: absolute;
+  top: -8px;
+  left: 58%;
+  text-shadow: 0 2px #433222;
+  color: white;
+  line-height: 1;
+}
+.pet.focus:after {
+  content: '';
+  position: absolute;
+  inset: 78% 2% 0;
+  border-radius: 100%;
+  border: 2px dashed #fff9c2;
+  z-index: -1;
+}
+@keyframes roam {
+  0%,
+  15% {
+    translate: -25% 0;
+  }
+  55% {
+    translate: 40% 13%;
+  }
+  90%,
+  100% {
+    translate: 15% -13%;
+  }
+}
+@keyframes hop {
+  to {
+    translate: 0 -5%;
+  }
+}
+.fbox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+}
+.fbox .line > * {
+  flex: 1;
+  padding: 10px 4px;
+}
+.fbox .line .chosen {
+  outline: 3px solid #dc8b27;
+}
+.fbox .line img {
+  width: 100%;
+  max-width: 52px;
+  image-rendering: pixelated;
+}
+.fbox .roster button {
+  background: #efbf70 !important;
+  line-height: 0;
+}
+.fbox small {
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+.stock {
+  display: flex;
+  gap: 16px;
+  color: #ffe599;
+  font-weight: bold;
+  flex-wrap: wrap;
+}
+.buildrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 15px 0;
+  border-bottom: 1px solid #be854d;
+}
+.buildrow img {
+  width: 21%;
+  margin: 0;
+  image-rendering: pixelated;
+}
+.buildrow div {
+  flex: 1;
+}
+.buildrow button {
+  font-size: 14px;
+  padding: 10px;
+}
+@media (max-width: 980px) {
+  nav button {
+    font-size: 14px;
+    padding: 10px 6px;
+  }
+  .board:has(.pasture) {
+    grid-template-columns: 1fr;
+  }
+  .stock {
+    gap: 8px;
+    font-size: 14px;
+  }
+  .fbox {
+    gap: 9px;
+  }
+  .fbox .roster button {
+    max-width: 68px;
+  }
+  .roster {
+    justify-content: start;
+  }
+}
+@media (max-width: 520px) {
+  nav button {
+    font-size: 13px;
+    padding: 10px 3px;
+  }
+  .farmTitle {
+    align-items: start;
+    flex-direction: column;
+    gap: 0;
+    margin-bottom: 12px;
+  }
+  .farmTitle h1 {
+    margin-bottom: 6px;
+  }
+  .pasture {
+    border-width: 3px;
+  }
+  .pet {
+    width: 15%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pet,
+  .pet img {
+    animation: none;
+  }
+}
+.fbox .roster {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.pasture .pet {
+  width: 12%;
+}
+@media (max-width: 520px) {
+  .pasture .pet {
+    width: 13%;
+  }
+  .fbox .roster button {
+    padding: 3px;
+  }
+  .fbox .roster img {
+    max-width: 40px;
+  }
+}

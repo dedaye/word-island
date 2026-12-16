@@ -1,10 +1,33 @@
-const vm=require('node:vm')
-const fs=require('node:fs')
-const assert=require('node:assert/strict')
-const ctx={assert,nameOf:i=>String(i),earn(){ctx.food++},food:0}
-vm.runInNewContext(['storage.js','study.js','mentors.js'].map(x=>fs.readFileSync(x,'utf8')).join('\n')+`
+const vm = require('node:vm')
+const fs = require('node:fs')
+const assert = require('node:assert/strict')
+const ctx = {
+  assert,
+  nameOf: (i) => String(i),
+  earn() {
+    ctx.food++
+  },
+  food: 0,
+}
+vm.runInNewContext(
+  [
+    'src/platform/storage.js',
+    'src/learning/study.js',
+    'src/learning/mentors.js',
+    'src/data/fieldbook.js',
+    'src/learning/expedition.js',
+  ]
+    .map((x) => fs.readFileSync(x, 'utf8'))
+    .join('\n') +
+    `
 let s=convertProfile({tickets:0,pets:[0],active:0,cards:[0],slots:[[0],[],[],[]],hit:[],wrong:[],evo:[],wins:0,xp:[0,0,0,0]},false)
-assert.equal(new Set(lessons.map(q=>q[0])).size,36)
+assert.equal(new Set(lessons.map(q=>q[0])).size,300)
+assert.equal(new Set(lexicon.flat().map(x=>x[0])).size,500)
+assert.equal(new Set(lessons.map(x=>x[2])).size,300)
+for(const item of lessons.slice(firstField)){
+ assert.equal(new Set(item[5]).size,4)
+ assert.ok(item[2].includes('____'))
+}
 for(const q of lessons){
  assert.equal(q[5].length,4)
  assert.equal(q[6].length,4)
@@ -35,7 +58,7 @@ recordAnswer(1,2,true,203)
 assert.equal(s.study['G02-1'].due,204)
 recordAnswer(1,0,false,204)
 assert.equal(s.study['G02-1'].due,205)
-assert.equal(plan(204).fresh.length,9)
+assert.equal(plan(204).fresh.length,273)
 s.pets=[0,1,2,3,4,5,6,7]
 const initialTickets=s.tickets
 for(let pet=0;pet<8;pet++){
@@ -58,7 +81,18 @@ for(let pet=0;pet<8;pet++){
  assert.equal(s.xp[pet],3)
  assert.equal(s.tickets,initialTickets+pet+1)
 }
+const previous=s
+s={study:{},pets:[0],hints:[],tickets:0}
+for(let i=0;i<264;i++){
+ const idx=firstField+i
+ recordAnswer(idx,lessons[idx][4],false,500+i)
+ assert.equal(legendPower(),[3,12,30,60].filter(n=>i+1>=n).length)
+ assert.equal(skillPower(fieldPet(idx)),[3,12,24].filter(n=>i%33+1>=n).length*2)
+}
+s=previous
 s.study['G02-1'].due=300
 assert.throws(()=>pack(s))
-`,ctx)
+`,
+  ctx,
+)
 console.log('PASS: scheduling, persistence, legacy, retry, bonus and item structure')
