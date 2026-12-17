@@ -99,6 +99,7 @@ function home() {
     Math.min(4, s.wins) +
     ' / 4</small></div><div class=expedition>' +
     btn('阅读副本 · Part 6 / 7', 'readingMap()', 'cta') +
+    btn("阅读模考 · 75 分钟", "examHub()") +
     btn('职场词库 · 500', 'atlas()') +
     btn('山海图鉴 · ' + legendPower() + '/4', 'mountain()') +
     btn('题库进度', 'libraryProgress()') +

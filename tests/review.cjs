@@ -18,14 +18,16 @@ vm.runInNewContext(
     'src/learning/expedition.js',
     'src/data/transfer.js',
     'src/data/passages.js',
+    'src/data/harbor.js',
     'src/learning/reading.js',
     'src/learning/guardians.js',
+    'src/learning/paper.js',
   ]
     .map((x) => fs.readFileSync(x, 'utf8'))
     .join('\n') +
     `
 assert.deepEqual(readingTargets.map(t=>t[1]).join(','),'3000,1000,100,200,10')
-assert.equal(readingTargets.map(t=>t[3]()).join(','),'500,300,4,6,0')
+assert.equal(readingTargets.map(t=>t[3]()).join(','),'500,300,4,15,1')
 lessons.forEach(([key,,q],i)=>{
  if(isReading(i)){
   const {chapter,evidence}=byReadingIndex.get(i)
@@ -37,9 +39,9 @@ lessons.forEach(([key,,q],i)=>{
  if(i<firstField)assert.ok(transferPrompts[key][1].includes('____')&&transferPrompts[key][1]!==q)
 })
 assert.equal(chapters.filter(c=>c.part===6).every(c=>c.indices.length===4),true)
-assert.equal(chapters.filter(c=>c.part===7).map(c=>c.docs.length).join(','),'1,1,1,1,2,3')
+assert.equal(chapters.filter(c=>c.part===7).map(c=>c.docs.length).join(','),'1,1,1,1,2,3,1,1,1,1,1,1,2,3,3')
 let s=convertProfile({tickets:0,pets:[0],active:0,cards:[0],slots:[[0],[],[],[]],hit:[],wrong:[],evo:[],wins:0,xp:[0,0,0,0]},false)
-assert.equal(new Set(lessons.map(q=>q[0])).size,337)
+assert.equal(new Set(lessons.map(q=>q[0])).size,370)
 assert.equal(new Set(lexicon.flat().map(x=>x[0])).size,500)
 assert.equal(new Set(lessons.slice(0,readingStart).map(x=>x[2])).size,300)
 for(const item of lessons.slice(firstField,readingStart)){
@@ -76,7 +78,7 @@ recordAnswer(1,2,true,203)
 assert.equal(s.study['G02-1'].due,204)
 recordAnswer(1,0,false,204)
 assert.equal(s.study['G02-1'].due,205)
-assert.equal(plan(204).fresh.length,310)
+assert.equal(plan(204).fresh.length,343)
 s.pets=[0,1,2,3,4,5,6,7]
 const initialTickets=s.tickets
 for(let pet=0;pet<8;pet++){
@@ -124,8 +126,8 @@ for(const ch of chapters){
  assert.equal(nextInChapter(ch),undefined)
  assert.equal(chapterStars(ch),ch.indices.length)
 }
-assert.equal(completionCount,10)
-assert.equal(s.tickets,11)
+assert.equal(completionCount,19)
+assert.equal(s.tickets,20)
 s=baseline
 s.study['G02-1'].due=300
 assert.throws(()=>pack(s))

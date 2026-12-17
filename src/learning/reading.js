@@ -73,8 +73,9 @@ function readingMap(part = 6) {
             '</small><h3>' +
             (done===ch.indices.length?'✓ ':'')+ch.title +
             '</h3>' +
+            (part===7 ? btn(groupLabel(ch),'openSet('+ch.id+')','cta') : '') +
             btn(
-              due
+              part===7 ? (due ? "逐题复习" : "逐题精讲") : due
                 ? '回顾到期题'
                 : done === ch.indices.length
                   ? '通关小结'

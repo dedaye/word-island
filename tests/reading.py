@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-    for file, width in [('index.html',320),('dist/WordIsland-2.5.html',390)]:
+    for file, width in [('index.html',320),('dist/WordIsland-2.6.html',390)]:
         p=b.new_page(is_mobile=True,has_touch=True,viewport={'width':width,'height':740})
         p.set_default_timeout(4500)
         errors=[]
@@ -48,7 +48,7 @@ with sync_playwright() as pw:
         assert p.evaluate("s.tickets") == start+1
         tap('返回副本')
         tap('Part 7 阅读理解')
-        p.locator('dialog section button').last.tap()
+        p.locator('dialog section').nth(5).locator('button').last.tap()
         assert p.locator('.readingDocs article').count()==3
         tap('材料 3')
         assert p.evaluate("d.scrollTop>0")
@@ -71,7 +71,7 @@ with sync_playwright() as pw:
         p.evaluate("""async()=>{for(let i=36;i<96;i++)recordAnswer(i,lessons[i][4],false,day()-1);home();await queue}""")
         open_map()
         tap('Part 7 阅读理解')
-        p.locator('dialog section button').nth(4).tap()
+        p.locator('dialog section').nth(4).locator('button').last.tap()
         tap('九尾狐 · 辨一项')
         assert p.locator('.readingChoices button:disabled').count()==1
         answer(1)

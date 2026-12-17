@@ -24,7 +24,7 @@ const readingTargets = [
     '组',
     () => chapters.filter((c) => c.part === 7).length,
   ],
-  ['完整阅读模拟卷', 10, '套', () => 0],
+  ['完整阅读模拟卷', 10, '套', () => 1],
 ]
 function libraryProgress() {
   pop(

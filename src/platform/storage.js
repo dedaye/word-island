@@ -58,6 +58,7 @@ function convertProfile(input, encode) {
       built: list(f.built, buildings),
     },
     study: {},
+    papers: validatePapers(p.papers || {}),
   }
   ensure(
     out.pets.includes(out.active) && [...out.evo, ...out.farm.rest].every((x) => out.pets.includes(x)),

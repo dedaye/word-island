@@ -287,3 +287,7 @@ summary {
 
 .panel .chapterCard img{float:right;width:50px;height:50px;margin:0 0 4px 6px;image-rendering:pixelated}
 .chapterCard button{clear:both}
+
+.paperOpts button{display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;margin:8px 0;min-height:44px}
+.paperOpts button[aria-pressed=true]{background:#225d48;color:white;box-shadow:inset 0 0 0 2px #ffe09b}
+.docnav select{font:inherit;max-width:100%;min-height:40px}
