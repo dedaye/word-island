@@ -47,13 +47,14 @@ jobs:
           python tests/legends.py
           python tests/guardians.py
           python tests/reading.py
+          python tests/paper.py
           python tests/install.py
       - name: Stage only the public game files
         run: |
           mkdir site
           cp -R index.html LICENSE island.webmanifest sw.js src assert site/
           test -s site/index.html
-          test -s dist/WordIsland-2.5.html
+          test -s dist/WordIsland-2.6.html
       - uses: actions/upload-artifact@v7
         with:
           name: WordIsland-mobile
@@ -94,7 +95,7 @@ jobs:
         run: |
           for attempt in {1..12}; do
             if curl -fsSL --max-time 15 "${SITE_URL%/}/?run=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/index.html" &&
-               grep -q 'src/learning/reading.js' "$RUNNER_TEMP/index.html" &&
+               grep -q 'src/learning/paper.js' "$RUNNER_TEMP/index.html" &&
                grep -q 'id="installGame"' "$RUNNER_TEMP/index.html" &&
                curl -fsSL --max-time 15 "${SITE_URL%/}/island.webmanifest?run=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/manifest.json" &&
                grep -q '512x512' "$RUNNER_TEMP/manifest.json"; then
